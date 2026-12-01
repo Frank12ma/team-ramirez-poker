@@ -28,6 +28,16 @@ jobs:
         run: |
           pip install --upgrade pip wheel setuptools cython==0.29.36 buildozer
 
+      - name: Ensure buildozer.spec is properly named
+        run: |
+          ls -la
+          for f in *buildozer.spec*; do
+            if [ -f "$f" ] && [ "$f" != "buildozer.spec" ]; then
+              mv "$f" buildozer.spec
+            fi
+          done
+          ls -la
+
       - name: Cache Buildozer global cache
         uses: actions/cache@v4
         with:
