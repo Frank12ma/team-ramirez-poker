@@ -1,4 +1,3 @@
-
 import os
 import random
 from collections import Counter
@@ -21,7 +20,7 @@ RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2']
 SUITS = ['♠', '♥', '♦', '♣']
 SUIT_SLUGS = {'♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C'}
 
-# Valores numéricos reales para evaluar jugadas
+# Valores numéricos reales para evaluar jugadas (As puede valer 14 o 1 en escalera A-2-3-4-5)
 RANK_VALUES = {
     'A': 14, 'K': 13, 'Q': 12, 'J': 11, 'T': 10,
     '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2
@@ -39,74 +38,11 @@ HAND_NAMES = {
     0: "Carta Alta"
 }
 
-ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "card_assets_v2")
-
-
-def draw_suit_symbol(draw, suit, cx, cy, size, color):
-    """Dibuja geométricamente cada palo (pica, corazón, diamante, trébol) sin depender de fuentes."""
-    r = size / 2.0
-
-    if suit == '♦':  # Diamante
-        pts = [
-            (cx, cy - r),
-            (cx + r * 0.78, cy),
-            (cx, cy + r),
-            (cx - r * 0.78, cy),
-        ]
-        draw.polygon(pts, fill=color)
-
-    elif suit == '♥':  # Corazón
-        lob_r = r * 0.46
-        lob_y = cy - r * 0.22
-        draw.ellipse([cx - r * 0.88, lob_y - lob_r, cx + r * 0.04, lob_y + lob_r], fill=color)
-        draw.ellipse([cx - r * 0.04, lob_y - lob_r, cx + r * 0.88, lob_y + lob_r], fill=color)
-        pts = [
-            (cx - r * 0.86, lob_y + lob_r * 0.25),
-            (cx + r * 0.86, lob_y + lob_r * 0.25),
-            (cx, cy + r * 0.98),
-        ]
-        draw.polygon(pts, fill=color)
-
-    elif suit == '♠':  # Pica
-        lob_r = r * 0.44
-        lob_y = cy + r * 0.16
-        draw.ellipse([cx - r * 0.86, lob_y - lob_r, cx + r * 0.04, lob_y + lob_r], fill=color)
-        draw.ellipse([cx - r * 0.04, lob_y - lob_r, cx + r * 0.86, lob_y + lob_r], fill=color)
-        pts = [
-            (cx - r * 0.84, lob_y - lob_r * 0.20),
-            (cx + r * 0.84, lob_y - lob_r * 0.20),
-            (cx, cy - r * 0.98),
-        ]
-        draw.polygon(pts, fill=color)
-        # Tallo
-        stem = [
-            (cx, cy + r * 0.15),
-            (cx - r * 0.34, cy + r * 0.98),
-            (cx + r * 0.34, cy + r * 0.98),
-        ]
-        draw.polygon(stem, fill=color)
-
-    elif suit == '♣':  # Trébol
-        cr = r * 0.42
-        # Hoja superior
-        draw.ellipse([cx - cr, cy - r * 0.88, cx + cr, cy - r * 0.88 + 2 * cr], fill=color)
-        # Hoja izquierda
-        draw.ellipse([cx - r * 0.88, cy - cr * 0.55, cx - r * 0.88 + 2 * cr, cy + cr * 1.45], fill=color)
-        # Hoja derecha
-        draw.ellipse([cx + r * 0.88 - 2 * cr, cy - cr * 0.55, cx + r * 0.88, cy + cr * 1.45], fill=color)
-        # Centro relleno
-        draw.ellipse([cx - cr * 0.6, cy - cr * 0.4, cx + cr * 0.6, cy + cr * 0.8], fill=color)
-        # Tallo
-        stem = [
-            (cx, cy + r * 0.15),
-            (cx - r * 0.34, cy + r * 0.98),
-            (cx + r * 0.34, cy + r * 0.98),
-        ]
-        draw.polygon(stem, fill=color)
+ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "card_assets")
 
 
 def generate_card_images():
-    """Genera imágenes gráficas PNG nítidas para cada carta y para el reverso '?'."""
+    """Genera imágenes gráficas PNG para cada carta y para el reverso '?'."""
     os.makedirs(ASSETS_DIR, exist_ok=True)
     paths = {}
 
@@ -125,28 +61,22 @@ def generate_card_images():
 
     # Reverso / casilla vacía '?'
     back_path = os.path.join(ASSETS_DIR, "card_back.png")
-    if not os.path.exists(back_path):
-        img = PILImage.new("RGBA", (180, 250), (233, 236, 239, 255))
-        draw = ImageDraw.Draw(img)
-        draw.rounded_rectangle([6, 6, 174, 244], radius=18, outline=(33, 37, 41, 255), width=5)
-        draw.rounded_rectangle([18, 18, 162, 232], radius=12, fill=(45, 106, 79, 255), outline=(255, 209, 102, 255), width=3)
-        f_q = get_font(86)
-        bbox = draw.textbbox((0, 0), "?", font=f_q)
-        w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        draw.text(((180 - w) / 2, (250 - h) / 2 - 6), "?", fill=(255, 209, 102, 255), font=f_q)
-        img.save(back_path)
+    img = PILImage.new("RGBA", (180, 250), (233, 236, 239, 255))
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle([6, 6, 174, 244], radius=18, outline=(33, 37, 41, 255), width=5)
+    draw.rounded_rectangle([18, 18, 162, 232], radius=12, fill=(45, 106, 79, 255), outline=(255, 209, 102, 255), width=3)
+    f_q = get_font(86)
+    bbox = draw.textbbox((0, 0), "?", font=f_q)
+    w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    draw.text(((180 - w) / 2, (250 - h) / 2 - 6), "?", fill=(255, 209, 102, 255), font=f_q)
+    img.save(back_path)
     paths["BACK"] = back_path
 
     # Cartas de la baraja (A -> K)
-    f_corner = get_font(36)
     for rank in RANKS:
         for suit in SUITS:
             slug = f"{rank}{SUIT_SLUGS[suit]}"
             c_path = os.path.join(ASSETS_DIR, f"{slug}.png")
-            paths[(rank, suit)] = c_path
-            if os.path.exists(c_path):
-                continue
-
             is_red = suit in ("♥", "♦")
             ink = (217, 4, 41, 255) if is_red else (24, 28, 34, 255)
 
@@ -156,21 +86,26 @@ def generate_card_images():
             d.rounded_rectangle([14, 14, 166, 236], radius=12, outline=(210, 215, 220, 255), width=2)
 
             label_rank = "10" if rank == "T" else rank
+            f_corner = get_font(34)
+            f_center = get_font(78)
 
-            # Esquina superior izquierda: letra/número + palo dibujado
-            d.text((22, 16), label_rank, fill=ink, font=f_corner)
+            # Esquina superior izquierda
+            d.text((22, 18), label_rank, fill=ink, font=f_corner)
+            d.text((22, 54), suit, fill=ink, font=f_corner)
+
+            # Esquina inferior derecha
             b_r = d.textbbox((0, 0), label_rank, font=f_corner)
-            rank_w = b_r[2] - b_r[0]
-            draw_suit_symbol(d, suit, 22 + rank_w / 2, 74, 26, ink)
+            b_s = d.textbbox((0, 0), suit, font=f_corner)
+            d.text((158 - (b_r[2] - b_r[0]), 186), label_rank, fill=ink, font=f_corner)
+            d.text((158 - (b_s[2] - b_s[0]), 150), suit, fill=ink, font=f_corner)
 
-            # Esquina inferior derecha: letra/número + palo dibujado
-            d.text((158 - rank_w, 190), label_rank, fill=ink, font=f_corner)
-            draw_suit_symbol(d, suit, 158 - rank_w / 2, 172, 26, ink)
-
-            # Palo grande central
-            draw_suit_symbol(d, suit, 90, 125, 76, ink)
+            # Símbolo central
+            b_c = d.textbbox((0, 0), suit, font=f_center)
+            cw, ch = b_c[2] - b_c[0], b_c[3] - b_c[1]
+            d.text(((180 - cw) / 2, (250 - ch) / 2 - 4), suit, fill=ink, font=f_center)
 
             card_img.save(c_path)
+            paths[(rank, suit)] = c_path
 
     return paths
 
@@ -342,7 +277,7 @@ class CardDeckButton(Button):
         self.bind(pos=self._sync_img, size=self._sync_img)
 
     def _sync_img(self, *args):
-        pad = 1
+        pad = 2
         self.img.pos = (self.x + pad, self.y + pad)
         self.img.size = (max(1, self.width - 2 * pad), max(1, self.height - 2 * pad))
 
@@ -378,17 +313,17 @@ class TeamRamirezPokerApp(App):
         self.slot_widgets = []
         self.deck_buttons = {}
 
-        root = ColoredBox(bg_color=(0.10, 0.26, 0.20, 1), orientation="vertical", padding=10, spacing=8)
+        root = ColoredBox(bg_color=(0.10, 0.26, 0.20, 1), orientation="vertical", padding=8, spacing=6)
 
-        # Encabezado con mayor altura y separación
-        header_box = ColoredBox(bg_color=(0.07, 0.20, 0.15, 1), orientation="vertical", padding=[10, 8, 10, 8], size_hint_y=None, height=48)
-        header_box.add_widget(Label(
+        # Encabezado
+        root.add_widget(Label(
             text="Team Ramirez Poker",
-            font_size="21sp",
+            font_size="20sp",
             bold=True,
-            color=(1, 0.82, 0.40, 1)
+            color=(1, 0.82, 0.40, 1),
+            size_hint_y=None,
+            height=34
         ))
-        root.add_widget(header_box)
 
         # Tu mano (2 cartas)
         hero_box = ColoredBox(bg_color=(0.18, 0.42, 0.31, 1), orientation="vertical", padding=6, spacing=4, size_hint_y=0.22)
@@ -422,27 +357,24 @@ class TeamRamirezPokerApp(App):
                 deck_grid.add_widget(btn)
         root.add_widget(deck_grid)
 
-        # Controles de rivales y simulaciones (proporciones ajustadas para móvil)
-        cfg_row = BoxLayout(orientation="horizontal", spacing=6, size_hint_y=None, height=38)
-        cfg_row.add_widget(Label(text="Rivales:", font_size="12sp", bold=True, size_hint_x=0.22))
+        # Controles de rivales y simulaciones
+        cfg_row = BoxLayout(orientation="horizontal", spacing=8, size_hint_y=None, height=38)
+        cfg_row.add_widget(Label(text="Rivales:", font_size="13sp", bold=True, size_hint_x=None, width=62))
         self.opp_spinner = Spinner(
             text="1",
             values=[str(n) for n in range(1, 9)],
-            font_size="13sp",
-            size_hint_x=0.18,
-            background_normal="",
+            size_hint_x=None,
+            width=65,
             background_color=(0.95, 0.95, 0.95, 1),
             color=(0.1, 0.1, 0.1, 1)
         )
         cfg_row.add_widget(self.opp_spinner)
 
-        cfg_row.add_widget(Label(text="Simulaciones:", font_size="12sp", bold=True, size_hint_x=0.32))
+        cfg_row.add_widget(Label(text="Simulaciones:", font_size="13sp", bold=True, size_hint_x=None, width=96))
         self.sim_spinner = Spinner(
             text="4000",
             values=["1000", "4000", "10000", "20000"],
-            font_size="13sp",
-            size_hint_x=0.28,
-            background_normal="",
+            size_hint_x=1,
             background_color=(0.95, 0.95, 0.95, 1),
             color=(0.1, 0.1, 0.1, 1)
         )
@@ -475,93 +407,7 @@ class TeamRamirezPokerApp(App):
         act_row.add_widget(clear_btn)
         root.add_widget(act_row)
 
-        # Panel de resultados con mayor altura y separación entre líneas
-        res_box = ColoredBox(bg_color=(0.03, 0.11, 0.08, 1), orientation="vertical", padding=[12, 10, 12, 10], spacing=6, size_hint_y=None, height=144)
+        # Panel de resultados
+        res_box = ColoredBox(bg_color=(0.03, 0.11, 0.08, 1), orientation="vertical", padding=8, spacing=2, size_hint_y=None, height=112)
         self.hand_label = Label(text="Jugada actual: -", font_size="13sp", bold=True, color=(0.56, 0.88, 0.94, 1), halign="left", valign="middle")
-        self.win_label = Label(text="Probabilidad de GANAR: -- %", font_size="15sp", bold=True, color=(0.32, 0.72, 0.53, 1), halign="left", valign="middle")
-        self.tie_label = Label(text="Probabilidad de EMPATAR: -- %", font_size="13sp", color=(1.0, 0.82, 0.40, 1), halign="left", valign="middle")
-        self.lose_label = Label(text="Probabilidad de PERDER: -- %", font_size="13sp", color=(0.94, 0.28, 0.44, 1), halign="left", valign="middle")
-
-        for lbl in (self.hand_label, self.win_label, self.tie_label, self.lose_label):
-            lbl.bind(size=lbl.setter("text_size"))
-            res_box.add_widget(lbl)
-
-        root.add_widget(res_box)
-
-        Clock.schedule_once(lambda *_: self.select_slot(0), 0)
-        return root
-
-    def select_slot(self, idx):
-        self.selected_slot = idx
-        for i, sw in enumerate(self.slot_widgets):
-            sw.set_selected(i == idx)
-
-    def assign_card(self, card):
-        if self.selected_slot is None:
-            return
-
-        if card in self.slots:
-            old_idx = self.slots.index(card)
-            self.slots[old_idx] = None
-            self.slot_widgets[old_idx].set_card_image(self.card_images["BACK"])
-
-        prev_card = self.slots[self.selected_slot]
-        if prev_card:
-            self.deck_buttons[prev_card].set_used(False)
-
-        self.slots[self.selected_slot] = card
-        self.slot_widgets[self.selected_slot].set_card_image(self.card_images[card])
-        self.deck_buttons[card].set_used(True)
-
-        for next_idx in range(self.selected_slot + 1, 7):
-            if self.slots[next_idx] is None:
-                self.select_slot(next_idx)
-                return
-
-    def clear_all(self):
-        self.slots = [None] * 7
-        for sw in self.slot_widgets:
-            sw.set_card_image(self.card_images["BACK"])
-        for btn in self.deck_buttons.values():
-            btn.set_used(False)
-
-        self.hand_label.text = "Jugada actual: -"
-        self.win_label.text = "Probabilidad de GANAR: -- %"
-        self.tie_label.text = "Probabilidad de EMPATAR: -- %"
-        self.lose_label.text = "Probabilidad de PERDER: -- %"
-        self.select_slot(0)
-
-    def calculate(self):
-        hero_cards = [self.slots[0], self.slots[1]]
-        if None in hero_cards:
-            show_alert("Faltan cartas", "Debes seleccionar tus 2 cartas de mano primero.")
-            return
-
-        board_cards = [c for c in self.slots[2:] if c is not None]
-        if len(board_cards) not in (0, 3, 4, 5):
-            show_alert(
-                "Mesa incompleta",
-                "Las cartas comunitarias deben ser 0 (Preflop), 3 (Flop), 4 (Turn) o 5 (River)."
-            )
-            return
-
-        all_known = hero_cards + board_cards
-        if len(all_known) >= 5:
-            current_score = best_hand(all_known)
-            self.hand_label.text = f"Jugada actual: {HAND_NAMES[current_score[0]]}"
-        else:
-            pair_text = "Pareja de mano" if hero_cards[0][0] == hero_cards[1][0] else "Carta alta (Preflop)"
-            self.hand_label.text = f"Jugada actual: {pair_text}"
-
-        opponents = int(self.opp_spinner.text)
-        iterations = int(self.sim_spinner.text)
-
-        win_pct, tie_pct, lose_pct = monte_carlo_simulation(hero_cards, board_cards, opponents, iterations)
-
-        self.win_label.text = f"Probabilidad de GANAR: {win_pct:.2f} %"
-        self.tie_label.text = f"Probabilidad de EMPATAR: {tie_pct:.2f} %"
-        self.lose_label.text = f"Probabilidad de PERDER: {lose_pct:.2f} %"
-
-
-if __name__ == "__main__":
-    TeamRamirezPokerApp().run()
+        self.win_label = Label(text="Probabilidad de GANAR: -- %", font_size="15sp", bold=True, color=(0.
